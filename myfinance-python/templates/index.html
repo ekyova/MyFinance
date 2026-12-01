@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyFinance - Kelola Keuangan, Raih Tujuan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="bg-[#F4F6FB] text-slate-800 antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- SIDEBAR KIRI -->
+    <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col justify-between p-5 shrink-0">
+      <div>
+        <div class="flex items-center gap-3 mb-8 px-1">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0v6m0-6h-6" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg text-slate-900 leading-tight">MyFinance</h1>
+            <p class="text-[11px] text-slate-400 font-medium">Kelola Keuangan, Raih Tujuan</p>
+          </div>
+        </div>
+
+        <nav class="space-y-1.5">
+          <button type="button" data-nav="Dashboard" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span>🏠</span> Dashboard
+          </button>
+          <button type="button" onclick="openTxModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span>⇄</span> Transaksi
+          </button>
+          <button type="button" data-nav="Kategori & Anggaran" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span>🏷️</span> Kategori & Anggaran
+          </button>
+          <button type="button" data-nav="Laporan" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span>📊</span> Laporan
+          </button>
+          <button type="button" onclick="openGoalModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span>🎯</span> Tujuan Finansial
+          </button>
+          <button type="button" onclick="document.getElementById('aiInput').focus()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span class="flex items-center gap-3"><span>✨</span> AI Financial Assistant</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600">New</span>
+          </button>
+          <button type="button" data-nav="Pengaturan" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span>⚙️</span> Pengaturan
+          </button>
+        </nav>
+      </div>
+
+      <div class="mt-8 space-y-4">
+        <div class="bg-gradient-to-br from-blue-50 to-indigo-50/80 border border-blue-100 rounded-2xl p-4">
+          <div class="text-2xl mb-1">🌱💰</div>
+          <p class="text-xs font-semibold text-slate-700 leading-relaxed mb-3">
+            Mulai menabung untuk masa depan yang lebih baik!
+          </p>
+          <button type="button" onclick="openGoalModal()" class="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+            Atur Target →
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2 border-t border-slate-100">
+          <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+            YR
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-slate-800 truncate">Yova Rezky Apriliano</p>
+            <p class="text-[11px] text-slate-400 truncate">yova@mail.com</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KONTEN TENGAH -->
+    <main class="flex-1 p-5 lg:p-7 overflow-y-auto">
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div class="relative flex-1 max-w-md">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 text-sm">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari transaksi, kategori..."
+            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+          />
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="openTxModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+            + Catat Transaksi
+          </button>
+          <button type="button" id="notificationBtn" class="p-2.5 bg-white border border-slate-200/80 rounded-xl text-slate-600" aria-label="Notifikasi">
+            🔔
+          </button>
+        </div>
+      </header>
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-2xl lg:text-3xl font-extrabold text-slate-900">Halo, Yova! 👋</h2>
+          <p class="text-sm text-slate-500 mt-1">Berikut ringkasan keuangan kamu bulan ini.</p>
+        </div>
+
+        <p class="bg-white border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">
+          📅 {{ month_label }}
+        </p>
+      </div>
+
+      <!-- 3 SUMMARY CARDS -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-blue-50/90 to-white border border-blue-100 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shadow-sm">💼</div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Total Pemasukan</p>
+              <p id="totalIncomeEl" class="text-xl font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+              <p class="text-[11px] font-medium text-slate-400 mt-1">Pemasukan tercatat bulan ini</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-rose-50/90 to-white border border-rose-100 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-rose-500 text-white flex items-center justify-center text-lg shadow-sm">🛒</div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Total Pengeluaran</p>
+              <p id="totalExpenseEl" class="text-xl font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+              <p class="text-[11px] font-medium text-slate-400 mt-1">Pengeluaran tercatat bulan ini</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-emerald-50/90 to-white border border-emerald-100 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg shadow-sm">💵</div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Sisa Saldo</p>
+              <p id="balanceEl" class="text-xl font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+              <p class="text-[11px] font-medium text-slate-400 mt-1">Tersedia untuk ditabung</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHARTS ROW -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 mb-6">
+        <div class="xl:col-span-7 bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><span>📊</span> Grafik Keuangan</h3>
+            <div class="flex items-center gap-4 text-xs font-medium text-slate-500">
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></i> Pemasukan</span>
+              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></i> Pengeluaran</span>
+            </div>
+          </div>
+          <div class="h-60">
+            <canvas id="financeBarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2 mb-4"><span>◔</span> Ringkasan Pengeluaran</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 items-center gap-4">
+            <div class="relative h-44 flex items-center justify-center">
+              <canvas id="expenseDonutChart"></canvas>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span class="text-[11px] text-slate-400 font-medium">Total</span>
+                <span id="donutTotalLabel" class="text-xs font-extrabold text-slate-800">Rp 0</span>
+              </div>
+            </div>
+            <ul id="categoryBreakdownList" class="space-y-2.5 text-xs"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM ROW -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-6 bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-sm text-slate-800">☰ Transaksi Terbaru</h3>
+            <button onclick="openTxModal()" class="text-xs font-semibold text-blue-600 hover:underline">+ Tambah →</button>
+          </div>
+          <div id="transactionList" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <div class="xl:col-span-6 bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-sm text-slate-800">🎯 Tujuan Finansial</h3>
+              <span class="text-xs font-semibold text-blue-600">Target Aktif</span>
+            </div>
+            <div id="goalsContainer" class="space-y-3"></div>
+          </div>
+          <button onclick="openGoalModal()" class="mt-5 w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+            + Tambah Tujuan
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PANEL KANAN: AI FINANCIAL ASSISTANT -->
+    <aside class="w-full lg:w-80 xl:w-96 bg-gradient-to-b from-indigo-100/70 via-purple-50/60 to-white border-t lg:border-t-0 lg:border-l border-slate-200/80 p-5 flex flex-col justify-between shrink-0">
+      <div class="space-y-4">
+        <div class="bg-white/80 backdrop-blur border border-indigo-100 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-500 text-white flex items-center justify-center text-2xl shadow-md shrink-0">🤖</div>
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-900">AI Financial Assistant</h3>
+            <p class="text-xs font-semibold text-emerald-600 flex items-center gap-1.5 mt-0.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Online (Python Backend)
+            </p>
+            <p class="text-[11px] text-slate-500 mt-1">Siap membantu mengelola keuangan kamu!</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-sm space-y-3">
+          <h4 class="font-bold text-xs text-slate-800 flex items-center gap-1.5"><span>💡</span> Insight Bulan Ini</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Insight akan tersedia setelah kamu mencatat transaksi bulan ini.
+          </p>
+          <div class="pt-2 border-t border-slate-100">
+            <p class="font-bold text-xs text-slate-800 mb-2">Rekomendasi Saya:</p>
+            <ul class="space-y-2 text-xs text-slate-600">
+              <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✔</span><span>Catat pemasukan dan pengeluaran mulai hari ini.</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✔</span><span>Data yang kamu catat akan membantu membuat ringkasan keuangan.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 flex items-center gap-1">📈 Prediksi Pengeluaran</p>
+            <p id="predictedExpenseEl" class="text-lg font-extrabold text-slate-900 mt-1">Rp 0</p>
+            <p id="predictedExpenseHint" class="text-[11px] text-slate-400">menunggu data bulan ini</p>
+          </div>
+          <div class="text-blue-500 text-2xl font-bold">∿</div>
+        </div>
+
+        <div id="aiChatBox" class="bg-white/90 border border-slate-200/70 rounded-2xl p-3.5 h-44 overflow-y-auto space-y-2.5 text-xs">
+          <div class="bg-indigo-50 text-slate-700 p-2.5 rounded-xl rounded-tl-none">
+            Halo! Catat transaksi pertamamu, lalu tanyakan ringkasan keuangan bulan ini.
+          </div>
+        </div>
+      </div>
+
+      <form id="aiChatForm" class="mt-4 flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-1.5 shadow-sm">
+        <input type="text" id="aiInput" placeholder="Tanyakan apa saja tentang keuanganmu..." class="flex-1 text-xs px-2.5 py-2 focus:outline-none bg-transparent" required />
+        <button type="submit" class="w-9 h-9 rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center text-sm transition">➤</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- MODAL TAMBAH TRANSAKSI -->
+  <div id="txModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-base text-slate-900">Catat Transaksi Baru</h3>
+        <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <form id="txForm" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Judul Transaksi</label>
+          <input type="text" id="txTitle" placeholder="Contoh: Kopi Susu, Bonus Proyek" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Jenis</label>
+            <select id="txType" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
+              <option value="expense">Pengeluaran (-)</option>
+              <option value="income">Pemasukan (+)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="txCategory" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
+              <option value="Makan & Minum">Makan & Minum</option>
+              <option value="Transportasi">Transportasi</option>
+              <option value="Belanja">Belanja</option>
+              <option value="Tagihan">Tagihan</option>
+              <option value="Lainnya">Lainnya</option>
+              <option value="Pemasukan">Pemasukan</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+            <input type="number" id="txAmount" min="1" step="1" placeholder="35000" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal</label>
+            <input type="date" id="txDate" value="{{ today }}" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeTxModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH TUJUAN FINANSIAL -->
+  <div id="goalModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-base text-slate-900">Tambah Tujuan Finansial</h3>
+        <button onclick="closeGoalModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <form id="goalForm" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Tujuan</label>
+          <input type="text" id="goalName" placeholder="Contoh: Dana Darurat, Liburan" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Terkumpul (Rp)</label>
+            <input type="number" id="goalCurrent" min="0" value="0" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Target (Rp)</label>
+            <input type="number" id="goalTarget" min="10000" value="5000000" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeGoalModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Simpan Target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
