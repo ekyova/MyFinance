@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <title>Profil - MyFinance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=22" />
+</head>
+<body class="bg-[#F4F6FB] text-slate-800 antialiased">
+  <div class="app-shell min-h-screen flex flex-col lg:flex-row">
+    <aside class="app-sidebar w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col justify-between p-5 shrink-0">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row flex items-center justify-between gap-3 mb-8 px-1">
+          <a href="{{ url_for('index') }}" class="flex items-center gap-3 min-w-0 no-underline">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 text-xl font-bold">↗</div>
+            <div class="sidebar-brand-copy min-w-0">
+              <h1 class="font-extrabold text-lg text-slate-900 leading-tight">MyFinance</h1>
+              <p class="text-[11px] text-slate-400 font-medium">Kelola Keuangan, Raih Tujuan</p>
+            </div>
+          </a>
+          <button type="button" class="sidebar-toggle" aria-label="Ciutkan sidebar" aria-expanded="true" title="Ciutkan sidebar">‹</button>
+        </div>
+        <nav class="sidebar-nav space-y-1.5">
+          <a href="{{ url_for('index') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🏠</span><span class="sidebar-label">Dashboard</span>
+          </a>
+          <a href="{{ url_for('transaction_history') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">⇄</span><span class="sidebar-label">Histori Transaksi</span>
+          </a>
+          <a href="{{ url_for('financial_accounts') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🏦</span><span class="sidebar-label">Akun & Saldo</span>
+          </a>
+          <a href="{{ url_for('shared_savings') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🤝</span><span class="sidebar-label">Tabungan Bersama</span>
+          </a>
+          <a href="{{ url_for('ai_assistant') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">✨</span><span class="sidebar-label">AI Financial Assistant</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom mt-8 space-y-4">
+        <button type="button" data-pwa-install class="hidden w-full items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span aria-hidden="true">⬇</span><span class="sidebar-label">Pasang aplikasi</span>
+        </button>
+        <button type="button" class="sidebar-theme-toggle w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="theme-toggle-icon" aria-hidden="true">🌙</span><span class="sidebar-label">Mode gelap</span>
+        </button>
+        <div class="sidebar-user flex items-center gap-3 pt-2 border-t border-slate-100">
+          <a href="{{ url_for('account_settings') }}" aria-current="page" aria-label="Profil dan pengaturan akun" title="Profil dan pengaturan akun" class="flex items-center gap-3 min-w-0 flex-1 rounded-xl p-1 -ml-1 text-blue-600 bg-blue-50">
+            <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+              {{ user_name[:2]|upper }}
+            </div>
+            <div class="sidebar-label min-w-0 flex-1">
+              <p id="sidebarAccountName" class="text-xs font-bold text-slate-800 truncate">{{ user_name }}</p>
+              <p class="text-[11px] text-slate-400 truncate">{{ user_email }}</p>
+            </div>
+          </a>
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" aria-label="Keluar" class="text-xs font-semibold text-slate-500 hover:text-rose-600"><span aria-hidden="true">↪</span><span class="sidebar-label">Keluar</span></button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-5 lg:p-8">
+      <header class="mb-6">
+        <p class="text-xs font-bold tracking-wider text-indigo-600">AKUN</p>
+        <h2 class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">Profil</h2>
+        <p class="text-sm text-slate-500 mt-1">Kelola profil, keamanan, pembagian pemasukan, dan data akunmu.</p>
+      </header>
+
+      <p id="accountSettingsNotice" class="hidden rounded-xl border px-4 py-3 text-sm mb-5" role="status" aria-live="polite"></p>
+
+      <section class="animal-avatar-settings bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm mb-5">
+        <h3 class="font-bold text-sm text-slate-800">Avatar dashboard</h3>
+        <p class="text-xs text-slate-500 mt-1 mb-4">Pilih avatar hewan untuk menggantikan gambar di dashboard.</p>
+        <form id="animalAvatarForm" class="space-y-4">
+          <input id="selectedAnimalAvatar" type="hidden" value="{{ user_avatar.id }}" />
+          <div class="animal-avatar-current">
+            <span
+              id="currentAnimalAvatarPreview"
+              class="animal-avatar-option-image"
+              style="--animal-avatar-background: {{ user_avatar.background }};"
+              aria-hidden="true"
+            >{{ user_avatar.emoji }}</span>
+            <span id="currentAnimalAvatarName" class="text-xs font-semibold text-slate-600">{{ user_avatar.name }}</span>
+            <button
+              id="toggleAnimalAvatarOptions"
+              type="button"
+              class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              aria-expanded="false"
+              aria-controls="animalAvatarOptions"
+            >Ganti avatar</button>
+          </div>
+          <div id="animalAvatarOptions" hidden>
+            <div class="animal-avatar-grid" role="group" aria-label="Pilihan avatar hewan">
+              {% for avatar in animal_avatars %}
+                <button
+                  type="button"
+                  class="animal-avatar-option"
+                  data-animal-avatar="{{ avatar.id }}"
+                  aria-pressed="{{ 'true' if avatar.id == user_avatar.id else 'false' }}"
+                >
+                  <span class="animal-avatar-option-image" style="--animal-avatar-background: {{ avatar.background }};" aria-hidden="true">{{ avatar.emoji }}</span>
+                  <span class="animal-avatar-option-name">{{ avatar.name }}</span>
+                </button>
+              {% endfor %}
+            </div>
+            <button type="submit" class="mt-4 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Simpan avatar</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800">Nama akun</h3>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Nama ini ditampilkan di dashboard dan tabungan bersama.</p>
+          <form id="accountNameForm" class="space-y-3">
+            <label for="accountName" class="block text-xs font-semibold text-slate-700">Nama tampilan</label>
+            <input id="accountName" type="text" value="{{ user_name }}" maxlength="80" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Simpan nama</button>
+          </form>
+        </section>
+
+        <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800">Pembagian gaji</h3>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Buat kategori dan pilih ikon sendiri. Total seluruh persentase harus tepat 100%.</p>
+          <form id="salaryAllocationForm" class="space-y-3">
+            <div
+              id="salaryAllocationRows"
+              class="space-y-3"
+              data-initial-allocations="{{ salary_allocations|tojson|forceescape }}"
+            ></div>
+            <template id="salaryAllocationRowTemplate">
+              <div data-salary-allocation-row class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_140px_100px_40px] gap-2 items-end rounded-xl border border-slate-200 p-3">
+                <label class="block text-xs font-medium text-slate-700">
+                  Nama kategori
+                  <input
+                    type="text"
+                    maxlength="50"
+                    data-salary-label
+                    required
+                    class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"
+                  />
+                </label>
+                <label class="block text-xs font-medium text-slate-700">
+                  Ikon
+                  <select data-salary-icon class="mt-1 w-full border border-slate-200 rounded-xl px-2 py-2 text-sm bg-white">
+                    {% for option in salary_allocation_icon_options %}
+                      <option value="{{ option.icon }}" data-salary-allocation-icon-option>{{ option.icon }} {{ option.name }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label class="block text-xs font-medium text-slate-700">
+                  Persentase
+                  <span class="relative mt-1 block">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      data-salary-percentage
+                      required
+                      class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm pr-8 bg-white"
+                    />
+                    <span class="absolute right-3 top-2 text-sm text-slate-400">%</span>
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  data-remove-salary-allocation
+                  aria-label="Hapus kategori pembagian gaji"
+                  title="Hapus kategori"
+                  class="h-10 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50"
+                >×</button>
+              </div>
+            </template>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button id="addSalaryAllocation" type="button" class="px-3 py-2 rounded-xl border border-blue-200 text-blue-700 text-xs font-semibold hover:bg-blue-50">+ Tambah kategori</button>
+              <p id="salaryAllocationTotal" aria-live="polite" class="text-xs font-semibold text-slate-500">Total: 100%</p>
+            </div>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Simpan pembagian</button>
+          </form>
+        </section>
+
+        <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800">Ubah kata sandi</h3>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Kata sandi baru harus terdiri dari 8 sampai 128 karakter.</p>
+          <form id="accountPasswordForm" class="space-y-3">
+            <div>
+              <label for="currentPassword" class="block text-xs font-semibold text-slate-700 mb-1">Kata sandi saat ini</label>
+              <input id="currentPassword" type="password" autocomplete="current-password" maxlength="128" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            </div>
+            <div>
+              <label for="newPassword" class="block text-xs font-semibold text-slate-700 mb-1">Kata sandi baru</label>
+              <input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            </div>
+            <div>
+              <label for="confirmNewPassword" class="block text-xs font-semibold text-slate-700 mb-1">Ulangi kata sandi baru</label>
+              <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            </div>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Perbarui kata sandi</button>
+          </form>
+        </section>
+
+        <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 mb-4">
+            <h3 class="font-bold text-sm text-amber-900">Hapus semua data keuangan</h3>
+            <p class="text-xs leading-relaxed text-amber-800 mt-1">Transaksi, tujuan, transfer, dan semua rekening bank/dompet digital akan dihapus permanen. Akun login dan kata sandi tetap bisa digunakan.</p>
+          </div>
+          <form id="deleteAccountDataForm" class="space-y-3">
+            <div>
+              <label for="deleteCurrentPassword" class="block text-xs font-semibold text-slate-700 mb-1">Kata sandi saat ini</label>
+              <input id="deleteCurrentPassword" type="password" autocomplete="current-password" maxlength="128" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            </div>
+            <div>
+              <label for="deleteConfirmation" class="block text-xs font-semibold text-slate-700 mb-1">Ketik HAPUS untuk mengonfirmasi</label>
+              <input id="deleteConfirmation" type="text" autocomplete="off" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            </div>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Hapus semua data keuangan</button>
+          </form>
+        </section>
+
+        <section class="xl:col-span-2 bg-white border border-rose-200 rounded-2xl p-5 shadow-sm">
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 mb-4">
+            <h3 class="font-bold text-sm text-rose-900">Hapus akun secara permanen</h3>
+            <p class="text-xs leading-relaxed text-rose-800 mt-1">Akun, kata sandi, transaksi, tujuan, dan pengaturan akan dihapus. Untuk melindungi data bersama, akun tidak bisa dihapus selama masih menjadi anggota atau pembuat Tabungan Bersama.</p>
+          </div>
+          <form id="deleteAccountForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+            <div>
+              <label for="deleteAccountPassword" class="block text-xs font-semibold text-slate-700 mb-1">Kata sandi saat ini</label>
+              <input id="deleteAccountPassword" type="password" autocomplete="current-password" maxlength="128" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            </div>
+            <div>
+              <label for="deleteAccountConfirmation" class="block text-xs font-semibold text-slate-700 mb-1">Ketik HAPUS AKUN untuk mengonfirmasi</label>
+              <input id="deleteAccountConfirmation" type="text" autocomplete="off" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            </div>
+            <button type="submit" class="md:col-span-2 justify-self-start px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">Hapus akun permanen</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/ui-preferences.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/account-settings.js') }}?v=6"></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+</body>
+</html>

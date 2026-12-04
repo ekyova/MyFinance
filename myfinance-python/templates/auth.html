@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <title>{{ "Daftar" if mode == "register" else "Masuk" }} - MyFinance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16" />
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <a class="auth-brand" href="{{ url_for('login') }}">
+      <span class="auth-brand-icon">↗</span>
+      <span>
+        <strong>MyFinance</strong>
+        <small>Kelola Keuangan, Raih Tujuan</small>
+      </span>
+    </a>
+
+    <div class="auth-heading">
+      <p class="auth-eyebrow">{{ "MULAI SEKARANG" if mode == "register" else "SELAMAT DATANG KEMBALI" }}</p>
+      <h1>{{ "Buat akun baru" if mode == "register" else "Masuk ke akunmu" }}</h1>
+      <p>{{ "Daftar untuk menyimpan transaksi dan tujuan finansialmu secara pribadi." if mode == "register" else "Masuk untuk melihat ringkasan keuanganmu." }}</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="auth-alert {{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form class="auth-form" method="post" action="{{ url_for('register' if mode == 'register' else 'login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}" />
+      {% endif %}
+      <label for="email">{{ "Email" if mode == "register" else "Username atau email" }}</label>
+      <input
+        id="email"
+        name="email"
+        type="{{ 'email' if mode == 'register' else 'text' }}"
+        autocomplete="{{ 'email' if mode == 'register' else 'username' }}"
+        maxlength="254"
+        placeholder="{{ 'nama@email.com' if mode == 'register' else 'admin atau nama@email.com' }}"
+        required
+      />
+
+      <label for="password">Kata sandi</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+        minlength="{{ 8 if mode == 'register' else 1 }}"
+        maxlength="128"
+        placeholder="{{ 'Minimal 8 karakter' if mode == 'register' else 'Masukkan kata sandi' }}"
+        required
+      />
+
+      {% if mode == "register" %}
+        <label for="password_confirmation">Ulangi kata sandi</label>
+        <input
+          id="password_confirmation"
+          name="password_confirmation"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          maxlength="128"
+          placeholder="Masukkan kata sandi sekali lagi"
+          required
+        />
+      {% endif %}
+
+      <button class="auth-submit" type="submit">
+        {{ "Daftar" if mode == "register" else "Masuk" }}
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      {% if mode == "register" %}
+        Sudah punya akun? <a href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">Masuk</a>
+      {% else %}
+        Belum punya akun? <a href="{{ url_for('register', next=next_url) if next_url else url_for('register') }}">Daftar dulu</a>
+      {% endif %}
+    </p>
+    <p class="auth-privacy">Data keuangan setiap akun disimpan terpisah.</p>
+  </main>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+</body>
+</html>

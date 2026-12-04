@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <title>Gabung Tabungan Bersama - MyFinance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16" />
+</head>
+<body class="min-h-screen bg-[#F4F6FB] text-slate-800 antialiased flex items-center justify-center p-5">
+  <main class="w-full max-w-lg">
+    <a href="{{ url_for('index') }}" class="flex items-center justify-center gap-3 mb-6 no-underline">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 text-xl font-bold">↗</div>
+      <span class="font-extrabold text-lg text-slate-900">MyFinance</span>
+    </a>
+    <section class="bg-white border border-slate-200/70 rounded-2xl p-6 sm:p-8 shadow-sm">
+      <div class="w-12 h-12 rounded-2xl bg-blue-50 text-2xl flex items-center justify-center mb-4" aria-hidden="true">🤝</div>
+      <p class="text-xs font-bold tracking-wider text-indigo-600">UNDANGAN TABUNGAN</p>
+      <h1 class="text-2xl font-extrabold text-slate-900 mt-1 break-words">{{ invite.name }}</h1>
+      <p class="text-sm text-slate-500 mt-2">Dibuat oleh <span class="font-semibold text-slate-700">{{ invite.creator_name }}</span></p>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-100 p-4 mt-5">
+        <p class="text-xs text-slate-500">Target bersama</p>
+        <p class="text-xl font-extrabold text-slate-900 mt-1">Rp {{ "{:,.0f}".format(invite.target_amount).replace(",", ".") }}</p>
+      </div>
+
+      <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 mt-4 text-xs leading-relaxed text-blue-800">
+        Kamu akan bergabung sebagai anggota menggunakan akun <strong>{{ user_name }}</strong>. Setoran yang kamu lakukan nanti akan mengurangi saldo pribadimu dan tercatat sebagai pengeluaran di histori transaksi. Tabungan bersama ini hanya pelacak target, bukan rekening gabungan.
+      </div>
+
+      <form method="post" class="mt-6 space-y-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="w-full px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Gabung ke tabungan ini</button>
+        <a href="{{ url_for('shared_savings') }}" class="block text-center px-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 no-underline">Batal</a>
+      </form>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/ui-preferences.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+</body>
+</html>

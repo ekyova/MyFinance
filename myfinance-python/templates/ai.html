@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <title>AI Financial Assistant - MyFinance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16" />
+</head>
+<body class="bg-[#F4F6FB] text-slate-800 antialiased">
+  <div class="app-shell min-h-screen flex flex-col lg:flex-row">
+    <aside class="app-sidebar w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col justify-between p-5 shrink-0">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row flex items-center justify-between gap-3 mb-8 px-1">
+          <a href="{{ url_for('index') }}" class="flex items-center gap-3 min-w-0 no-underline">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 text-xl font-bold">↗</div>
+            <div class="sidebar-brand-copy min-w-0">
+              <h1 class="font-extrabold text-lg text-slate-900 leading-tight">MyFinance</h1>
+              <p class="text-[11px] text-slate-400 font-medium">Kelola Keuangan, Raih Tujuan</p>
+            </div>
+          </a>
+          <button type="button" class="sidebar-toggle" aria-label="Ciutkan sidebar" aria-expanded="true" title="Ciutkan sidebar">‹</button>
+        </div>
+        <nav class="sidebar-nav space-y-1.5">
+          <a href="{{ url_for('index') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🏠</span><span class="sidebar-label">Dashboard</span>
+          </a>
+          <a href="{{ url_for('transaction_history') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">⇄</span><span class="sidebar-label">Histori Transaksi</span>
+          </a>
+          <a href="{{ url_for('financial_accounts') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🏦</span><span class="sidebar-label">Akun & Saldo</span>
+          </a>
+          <a href="{{ url_for('shared_savings') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🤝</span><span class="sidebar-label">Tabungan Bersama</span>
+          </a>
+          <a href="{{ url_for('ai_assistant') }}" aria-current="page" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 transition">
+            <span aria-hidden="true">✨</span><span class="sidebar-label">AI Financial Assistant</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom mt-8 space-y-4">
+        <button type="button" data-pwa-install class="hidden w-full items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span aria-hidden="true">⬇</span><span class="sidebar-label">Pasang aplikasi</span>
+        </button>
+        <button type="button" class="sidebar-theme-toggle w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="theme-toggle-icon" aria-hidden="true">🌙</span><span class="sidebar-label">Mode gelap</span>
+        </button>
+        <div class="sidebar-user flex items-center gap-3 pt-2 border-t border-slate-100">
+        <a href="{{ url_for('account_settings') }}" aria-label="Profil dan pengaturan akun" title="Profil dan pengaturan akun" class="flex items-center gap-3 min-w-0 flex-1 rounded-xl p-1 -ml-1 text-slate-700 hover:bg-slate-50 transition">
+          <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+            {{ user_name[:2]|upper }}
+          </div>
+          <div class="sidebar-label min-w-0 flex-1">
+            <p class="text-xs font-bold text-slate-800 truncate">{{ user_name }}</p>
+            <p class="text-[11px] text-slate-400 truncate">{{ user_email }}</p>
+          </div>
+        </a>
+        <form action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" aria-label="Keluar" class="text-xs font-semibold text-slate-500 hover:text-rose-600"><span aria-hidden="true">↪</span><span class="sidebar-label">Keluar</span></button>
+        </form>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-5 lg:p-8">
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-bold tracking-wider text-indigo-600">ASISTEN KEUANGAN PRIBADI</p>
+          <h2 class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">AI Financial Assistant</h2>
+          <p class="text-sm text-slate-500 mt-1">Tanyakan ringkasan transaksi dan tujuan finansialmu.</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          ← Kembali ke Dashboard
+        </a>
+      </header>
+
+      <section class="bg-white border border-slate-200/70 rounded-2xl shadow-sm min-h-[65vh] flex flex-col overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 text-white flex items-center justify-center text-xl">🤖</div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Asisten MyFinance</h3>
+            <p class="text-xs text-emerald-600 font-semibold mt-0.5">Siap membantu menganalisis datamu</p>
+          </div>
+        </div>
+
+        <div id="aiChatBox" aria-live="polite" class="flex-1 min-h-64 max-h-[65vh] overflow-y-auto p-5 space-y-3 text-sm">
+          <div class="max-w-2xl bg-indigo-50 text-slate-700 p-3.5 rounded-2xl rounded-tl-sm">
+            Halo, {{ user_name }}! Tanyakan pemasukan, pengeluaran, saldo, atau progres tujuan finansialmu.
+          </div>
+        </div>
+
+        <form id="aiChatForm" class="m-4 mt-0 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+          <input
+            type="text"
+            id="aiInput"
+            placeholder="Contoh: apa pengeluaran terbesar bulan ini?"
+            class="flex-1 min-w-0 text-sm px-2.5 py-2 focus:outline-none bg-transparent"
+            autocomplete="off"
+            required
+          />
+          <button id="aiSubmitButton" type="submit" aria-label="Kirim pertanyaan" class="w-10 h-10 rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center text-sm transition">➤</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/ui-preferences.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ai.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+</body>
+</html>

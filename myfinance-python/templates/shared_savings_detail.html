@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <title>{{ group.name }} - Tabungan Bersama</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16" />
+</head>
+<body class="bg-[#F4F6FB] text-slate-800 antialiased">
+  <div class="app-shell min-h-screen flex flex-col lg:flex-row">
+    <aside class="app-sidebar w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col justify-between p-5 shrink-0">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row flex items-center justify-between gap-3 mb-8 px-1">
+          <a href="{{ url_for('index') }}" class="flex items-center gap-3 min-w-0 no-underline">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 text-xl font-bold">↗</div>
+            <div class="sidebar-brand-copy min-w-0">
+              <h1 class="font-extrabold text-lg text-slate-900 leading-tight">MyFinance</h1>
+              <p class="text-[11px] text-slate-400 font-medium">Kelola Keuangan, Raih Tujuan</p>
+            </div>
+          </a>
+          <button type="button" class="sidebar-toggle" aria-label="Ciutkan sidebar" aria-expanded="true" title="Ciutkan sidebar">‹</button>
+        </div>
+        <nav class="sidebar-nav space-y-1.5">
+          <a href="{{ url_for('index') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🏠</span><span class="sidebar-label">Dashboard</span>
+          </a>
+          <a href="{{ url_for('transaction_history') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">⇄</span><span class="sidebar-label">Histori Transaksi</span>
+          </a>
+          <a href="{{ url_for('financial_accounts') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🏦</span><span class="sidebar-label">Akun & Saldo</span>
+          </a>
+          <a href="{{ url_for('shared_savings') }}" aria-current="page" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 transition">
+            <span aria-hidden="true">🤝</span><span class="sidebar-label">Tabungan Bersama</span>
+          </a>
+          <a href="{{ url_for('ai_assistant') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">✨</span><span class="sidebar-label">AI Financial Assistant</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom mt-8 space-y-4">
+        <button type="button" data-pwa-install class="hidden w-full items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span aria-hidden="true">⬇</span><span class="sidebar-label">Pasang aplikasi</span>
+        </button>
+        <button type="button" class="sidebar-theme-toggle w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="theme-toggle-icon" aria-hidden="true">🌙</span><span class="sidebar-label">Mode gelap</span>
+        </button>
+        <div class="sidebar-user flex items-center gap-3 pt-2 border-t border-slate-100">
+          <a href="{{ url_for('account_settings') }}" aria-label="Profil dan pengaturan akun" title="Profil dan pengaturan akun" class="flex items-center gap-3 min-w-0 flex-1 rounded-xl p-1 -ml-1 text-slate-700 hover:bg-slate-50 transition">
+            <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+              {{ user_name[:2]|upper }}
+            </div>
+            <div class="sidebar-label min-w-0 flex-1">
+              <p class="text-xs font-bold text-slate-800 truncate">{{ user_name }}</p>
+              <p class="text-[11px] text-slate-400 truncate">{{ user_email }}</p>
+            </div>
+          </a>
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" aria-label="Keluar" class="text-xs font-semibold text-slate-500 hover:text-rose-600"><span aria-hidden="true">↪</span><span class="sidebar-label">Keluar</span></button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-5 lg:p-8">
+      <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <a href="{{ url_for('shared_savings') }}" class="text-xs font-semibold text-blue-600 hover:underline">← Semua tabungan bersama</a>
+          <h2 class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-2 break-words">{{ group.name }}</h2>
+          <p class="text-sm text-slate-500 mt-1">Dibuat oleh {{ group.creator_name }} · {{ members|length }} anggota</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          Kembali ke Dashboard
+        </a>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2 mb-5">
+            {% for category, message in messages %}
+              {% if category == "invite" %}
+                <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
+                  <label for="sharedSavingsInviteLink" class="block text-xs font-bold text-blue-800 mb-2">Salin tautan undangan untuk anggota lain</label>
+                  <input id="sharedSavingsInviteLink" type="text" readonly value="{{ message }}" class="w-full border border-blue-200 rounded-lg px-3 py-2 text-xs bg-white text-slate-700" onclick="this.select()" />
+                </div>
+              {% else %}
+                <p class="rounded-xl border px-4 py-3 text-sm {{ 'border-rose-200 bg-rose-50 text-rose-700' if category == 'error' else 'border-emerald-200 bg-emerald-50 text-emerald-700' }}" role="status">{{ message }}</p>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 mb-5 text-xs leading-relaxed text-blue-800">
+        Setoran dan penarikan dicatat sebagai transfer, bukan pemasukan atau pengeluaran. Saldo rekening yang dipilih menyesuaikan, sementara total saldo rekening dan tabungan bersama tetap terjaga.
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)] gap-5">
+        <div class="space-y-5 min-w-0">
+          <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Saldo tabungan bersama</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ group.display_current_amount }}</p>
+              </div>
+              <span class="text-xs font-bold text-blue-600">{{ group.progress_percent }}%</span>
+            </div>
+            <div class="mt-4 h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full bg-blue-600" style="width: {{ group.progress_percent }}%"></div>
+            </div>
+            <div class="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-500">
+              <span>Target: {{ group.display_target_amount }}</span>
+              <span>Sisa: {{ group.display_remaining_amount }}</span>
+            </div>
+          </section>
+
+          <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <h3 class="font-bold text-sm text-slate-800">Riwayat setoran bersama</h3>
+              <span class="text-xs text-slate-400">{{ contributions|length }} setoran</span>
+            </div>
+            {% if contributions %}
+              <div class="divide-y divide-slate-100">
+                {% for contribution in contributions %}
+                  <article class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-slate-800 truncate">{{ contribution.name }}</p>
+                      <p class="text-xs text-slate-400 mt-1">{{ contribution.display_date }}</p>
+                    </div>
+                    <span class="text-sm font-extrabold text-emerald-600 shrink-0">+ {{ contribution.display_amount }}</span>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-xs text-slate-400 text-center py-8">Belum ada setoran. Jadilah yang pertama menabung.</p>
+            {% endif %}
+          </section>
+
+          <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <h3 class="font-bold text-sm text-slate-800">Riwayat penarikan</h3>
+              <span class="text-xs text-slate-400">{{ withdrawals|length }} permintaan</span>
+            </div>
+            {% if withdrawals %}
+              <div class="divide-y divide-slate-100">
+                {% for withdrawal in withdrawals %}
+                  <article class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-slate-800 truncate">{{ withdrawal.requester_name }} · {{ withdrawal.display_amount }}</p>
+                      <p class="text-xs text-slate-400 mt-1">{{ withdrawal.display_date }} · {{ withdrawal.status_label }}</p>
+                    </div>
+                    {% if withdrawal.status == "pending" and group.role == "owner" and withdrawal.requested_by_user_id != current_user_id %}
+                      <div class="flex gap-2 shrink-0">
+                        <form method="post" action="{{ url_for('resolve_shared_savings_withdrawal', group_id=group.id, withdrawal_id=withdrawal.id, decision='approve') }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <button type="submit" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Setujui</button>
+                        </form>
+                        <form method="post" action="{{ url_for('resolve_shared_savings_withdrawal', group_id=group.id, withdrawal_id=withdrawal.id, decision='reject') }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <button type="submit" class="px-3 py-2 rounded-lg border border-slate-200 text-slate-600 text-[11px] font-semibold hover:bg-slate-50">Tolak</button>
+                        </form>
+                      </div>
+                    {% elif withdrawal.status == "pending" and withdrawal.requested_by_user_id == current_user_id %}
+                      <form method="post" action="{{ url_for('cancel_shared_savings_withdrawal', group_id=group.id, withdrawal_id=withdrawal.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="text-[11px] font-semibold text-rose-600 hover:underline">Batalkan</button>
+                      </form>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-xs text-slate-400 text-center py-8">Belum ada permintaan penarikan.</p>
+            {% endif %}
+          </section>
+        </div>
+
+        <div class="space-y-5">
+          <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-800 mb-1">Setor ke tabungan ini</h3>
+            <p class="text-xs text-slate-500 mb-4">Saldo pribadi tersedia bulan ini: {{ display_available_balance }}.</p>
+            {% if group.remaining_amount > 0 and available_balance > 0 and accounts %}
+              <form method="post" action="{{ url_for('add_shared_savings_contribution', group_id=group.id) }}" class="space-y-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div>
+                  <label for="sharedContributionAccount" class="block text-xs font-semibold text-slate-700 mb-1">Sumber dana</label>
+                  <select id="sharedContributionAccount" name="account_id" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                    {% for account in accounts %}
+                      <option value="{{ account.id }}" {% if account.id == contribution_account_id %}selected{% endif %}>{{ account.display_name }} · {{ account.display_balance }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div>
+                  <label for="sharedContributionAmount" class="block text-xs font-semibold text-slate-700 mb-1">Nominal setoran (Rp)</label>
+                  <input id="sharedContributionAmount" name="amount" type="number" min="1" max="{{ [group.remaining_amount, available_balance]|min }}" step="1" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+                </div>
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan setoran</button>
+              </form>
+            {% else %}
+              <p class="rounded-xl bg-slate-50 px-3 py-3 text-xs text-slate-500">
+                {{ "Target bersama sudah tercapai." if group.remaining_amount == 0 else "Tambahkan akun bank/dompet digital dan pastikan saldo bulan ini tersedia untuk setoran." }}
+              </p>
+            {% endif %}
+          </section>
+
+          <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-800 mb-1">Tarik saldo bersama</h3>
+            <p class="text-xs text-slate-500 mb-4">
+              Bisa ditarik: {{ display_withdrawable_amount }}. Penarikan anggota perlu persetujuan pembuat; penarikan pembuat langsung disetujui. Uang masuk ke akun yang dipilih.
+            </p>
+            {% if withdrawable_amount > 0 and accounts %}
+              <form method="post" action="{{ url_for('request_shared_savings_withdrawal', group_id=group.id) }}" class="space-y-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div>
+                  <label for="sharedWithdrawalAccount" class="block text-xs font-semibold text-slate-700 mb-1">Tujuan dana</label>
+                  <select id="sharedWithdrawalAccount" name="account_id" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                    {% for account in accounts %}
+                      <option value="{{ account.id }}" {% if account.is_default %}selected{% endif %}>{{ account.display_name }} · {{ account.display_balance }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div>
+                  <label for="sharedWithdrawalAmount" class="block text-xs font-semibold text-slate-700 mb-1">Nominal penarikan (Rp)</label>
+                  <input id="sharedWithdrawalAmount" name="amount" type="number" min="1" max="{{ withdrawable_amount }}" step="1" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+                </div>
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl {{ 'bg-blue-600 hover:bg-blue-700' if group.role == 'owner' else 'bg-amber-600 hover:bg-amber-700' }} text-white text-xs font-semibold">
+                  {{ "Tarik ke rekening saya" if group.role == "owner" else "Ajukan penarikan" }}
+                </button>
+              </form>
+            {% else %}
+              <p class="rounded-xl bg-slate-50 px-3 py-3 text-xs text-slate-500">
+                {{ "Belum ada saldo yang dapat ditarik." if group.current_amount == 0 else "Seluruh saldo tersedia sedang menunggu persetujuan." if withdrawable_amount == 0 else "Tambahkan akun bank/dompet digital untuk menerima penarikan." }}
+              </p>
+            {% endif %}
+          </section>
+
+          <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Anggota</h3>
+            <div class="space-y-3">
+              {% for member in members %}
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-800 truncate">{{ member.name }}{{ " (kamu)" if member.user_id == current_user_id else "" }}</p>
+                    <p class="text-[11px] text-slate-400">{{ "Pembuat" if member.role == "owner" else "Anggota" }} · {{ member.display_contribution }} disetor</p>
+                  </div>
+                  {% if group.role == "owner" and member.role != "owner" %}
+                    {% if member.can_be_removed %}
+                      <form method="post" action="{{ url_for('remove_shared_savings_member', group_id=group.id, member_user_id=member.user_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="text-[11px] font-semibold text-rose-600 hover:underline">Keluarkan</button>
+                      </form>
+                    {% elif member.pending_withdrawal_count > 0 %}
+                      <span class="text-[10px] text-slate-400">Menunggu persetujuan</span>
+                    {% else %}
+                      <span class="text-[10px] text-slate-400">Sudah menyetor</span>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </section>
+
+          {% if group.role == "owner" %}
+            <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+              <h3 class="font-bold text-sm text-slate-800 mb-3">Kelola target</h3>
+              <form method="post" action="{{ url_for('update_shared_savings', group_id=group.id) }}" class="space-y-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div>
+                  <label for="sharedGroupName" class="block text-xs font-semibold text-slate-700 mb-1">Nama</label>
+                  <input id="sharedGroupName" name="name" type="text" maxlength="80" value="{{ group.name }}" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+                </div>
+                <div>
+                  <label for="sharedGroupTarget" class="block text-xs font-semibold text-slate-700 mb-1">Target (Rp)</label>
+                  <input id="sharedGroupTarget" name="target_amount" type="number" min="{{ group.current_amount }}" value="{{ group.target_amount }}" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+                </div>
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Simpan perubahan</button>
+              </form>
+            </section>
+
+            <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+              <h3 class="font-bold text-sm text-slate-800 mb-1">Undang anggota</h3>
+              <p class="text-xs text-slate-500 mb-3">Tautan hanya bisa dipakai satu akun, berlaku 7 hari, dan akan diganti saat tautan baru dibuat.</p>
+              <form method="post" action="{{ url_for('create_shared_savings_invite', group_id=group.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Buat tautan undangan</button>
+              </form>
+              {% if active_invite %}
+                <form method="post" action="{{ url_for('revoke_shared_savings_invite', group_id=group.id) }}" class="mt-2">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batalkan tautan aktif</button>
+                </form>
+              {% endif %}
+            </section>
+
+            <section class="bg-white border border-rose-200 rounded-2xl p-5 shadow-sm">
+              <h3 class="font-bold text-sm text-rose-800 mb-1">Hapus tabungan bersama</h3>
+              <p class="text-xs leading-relaxed text-slate-600 mb-4">Penghapusan ini permanen dan berlaku untuk semua anggota. Saldo tersisa dibagi proporsional dan dikembalikan sebagai transfer ke rekening penyetor; riwayat transfer tetap tersedia di histori pribadi.</p>
+              <form method="post" action="{{ url_for('delete_shared_savings', group_id=group.id) }}" class="space-y-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div>
+                  <label for="deleteSharedSavingsConfirmation" class="block text-xs font-semibold text-slate-700 mb-1">Ketik HAPUS GRUP untuk mengonfirmasi</label>
+                  <input id="deleteSharedSavingsConfirmation" name="confirmation" type="text" autocomplete="off" required class="w-full border border-rose-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+                </div>
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">Hapus tabungan bersama</button>
+              </form>
+            </section>
+          {% endif %}
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/ui-preferences.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+</body>
+</html>

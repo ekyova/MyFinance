@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <title>Akun & Saldo - MyFinance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=19" />
+</head>
+<body class="bg-[#F4F6FB] text-slate-800 antialiased">
+  <div class="app-shell min-h-screen flex flex-col lg:flex-row">
+    <aside class="app-sidebar w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col justify-between p-5 shrink-0">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row flex items-center justify-between gap-3 mb-8 px-1">
+          <a href="{{ url_for('index') }}" class="flex items-center gap-3 min-w-0 no-underline">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 text-xl font-bold">↗</div>
+            <div class="sidebar-brand-copy min-w-0">
+              <h1 class="font-extrabold text-lg text-slate-900 leading-tight">MyFinance</h1>
+              <p class="text-[11px] text-slate-400 font-medium">Kelola Keuangan, Raih Tujuan</p>
+            </div>
+          </a>
+          <button type="button" class="sidebar-toggle" aria-label="Ciutkan sidebar" aria-expanded="true" title="Ciutkan sidebar">‹</button>
+        </div>
+        <nav class="sidebar-nav space-y-1.5">
+          <a href="{{ url_for('index') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🏠</span><span class="sidebar-label">Dashboard</span>
+          </a>
+          <a href="{{ url_for('transaction_history') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">⇄</span><span class="sidebar-label">Histori Transaksi</span>
+          </a>
+          <a href="{{ url_for('financial_accounts') }}" aria-current="page" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 transition">
+            <span aria-hidden="true">🏦</span><span class="sidebar-label">Akun & Saldo</span>
+          </a>
+          <a href="{{ url_for('shared_savings') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">🤝</span><span class="sidebar-label">Tabungan Bersama</span>
+          </a>
+          <a href="{{ url_for('ai_assistant') }}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span aria-hidden="true">✨</span><span class="sidebar-label">AI Financial Assistant</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom mt-8 space-y-4">
+        <button type="button" data-pwa-install class="hidden w-full items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span aria-hidden="true">⬇</span><span class="sidebar-label">Pasang aplikasi</span>
+        </button>
+        <button type="button" class="sidebar-theme-toggle w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="theme-toggle-icon" aria-hidden="true">🌙</span><span class="sidebar-label">Mode gelap</span>
+        </button>
+        <div class="sidebar-user flex items-center gap-3 pt-2 border-t border-slate-100">
+          <a href="{{ url_for('account_settings') }}" aria-label="Profil dan pengaturan akun" title="Profil dan pengaturan akun" class="flex items-center gap-3 min-w-0 flex-1 rounded-xl p-1 -ml-1 text-slate-700 hover:bg-slate-50 transition">
+            <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">{{ user_name[:2]|upper }}</div>
+            <div class="sidebar-label min-w-0 flex-1">
+              <p class="text-xs font-bold text-slate-800 truncate">{{ user_name }}</p>
+              <p class="text-[11px] text-slate-400 truncate">{{ user_email }}</p>
+            </div>
+          </a>
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" aria-label="Keluar" class="text-xs font-semibold text-slate-500 hover:text-rose-600"><span aria-hidden="true">↪</span><span class="sidebar-label">Keluar</span></button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-5 lg:p-8">
+      <header class="mb-6">
+        <p class="text-xs font-bold tracking-wider text-indigo-600">REKENING</p>
+        <h2 class="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1">Akun & Saldo</h2>
+        <p class="text-sm text-slate-500 mt-1">Pantau saldo bank dan dompet digital secara terpisah.</p>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <p role="status" class="rounded-xl border px-4 py-3 text-sm mb-4 {{ 'border-rose-200 bg-rose-50 text-rose-800' if category == 'error' else 'border-emerald-200 bg-emerald-50 text-emerald-800' }}">{{ message }}</p>
+        {% endfor %}
+      {% endwith %}
+
+      {% if unassigned_count and not accounts %}
+        <section class="rounded-2xl border border-amber-200 bg-amber-50 p-4 mb-5">
+          <h3 class="text-sm font-bold text-amber-900">Hubungkan histori lama</h3>
+          <p class="text-xs leading-relaxed text-amber-800 mt-1">
+            Ada {{ unassigned_count }} transaksi sebelum fitur rekening. Rekening pertama akan dimulai dari Rp 0 dan transaksi lama akan ditautkan ke rekening yang kamu pilih, supaya saldo tidak terhitung dua kali.
+          </p>
+        </section>
+      {% endif %}
+
+      <section class="mb-6">
+        {% if accounts %}
+          <div class="account-carousel" data-account-carousel aria-label="Kartu saldo akun">
+            <div class="account-carousel-viewport" data-carousel-viewport tabindex="0" aria-label="Kartu saldo akun 1 dari {{ accounts|length }}">
+              <div class="account-carousel-track">
+                {% for account in accounts %}
+                  <div class="account-carousel-slide" data-carousel-slide role="group" aria-label="Akun {{ loop.index }} dari {{ accounts|length }}">
+                    <article class="financial-account-card financial-account-card-managed {{ 'financial-account-card-wallet' if account.provider_type == 'wallet' else 'financial-account-card-other' if account.provider_type == 'other' else 'financial-account-card-bank' }}">
+                      <div class="financial-account-card-art" aria-hidden="true">
+                        <span class="financial-account-card-chip"></span>
+                      </div>
+                      <div class="financial-account-card-details">
+                        <p class="financial-account-card-type">{{ 'Dompet digital' if account.provider_type == 'wallet' else 'Rekening bank' if account.provider_type == 'bank' else 'Akun lainnya' }}{% if account.is_default %} · Akun utama{% endif %}</p>
+                        <h3 class="financial-account-card-name">{{ account.display_name }}</h3>
+                      </div>
+                      <details class="financial-account-card-menu">
+                        <summary aria-label="Kelola {{ account.display_name }}" title="Kelola akun">•••</summary>
+                        <div class="financial-account-card-menu-panel">
+                          {% if not account.is_default %}
+                            <form method="post" action="{{ url_for('set_default_financial_account', account_id=account.id) }}">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                              <button type="submit" class="text-[11px] font-semibold text-blue-600 hover:underline">Jadikan akun utama</button>
+                            </form>
+                          {% endif %}
+                          <form method="post" action="{{ url_for('delete_financial_account', account_id=account.id) }}" onsubmit="return confirm('Hapus akun ini? Histori transaksi dan transfer tetap tersimpan.')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button type="submit" {% if account.balance != 0 %}disabled title="Pindahkan saldo sampai Rp 0 sebelum menghapus akun."{% endif %} class="text-[11px] font-semibold text-rose-600 hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline">Hapus akun</button>
+                          </form>
+                          {% if account.balance != 0 %}<p class="financial-account-card-menu-note">Saldo harus Rp 0 untuk menghapus akun.</p>{% endif %}
+                        </div>
+                      </details>
+                      <div class="financial-account-card-balance">
+                        <span class="financial-account-card-caption">Saldo</span>
+                        <span class="financial-account-card-balance-value">{{ account.display_balance }}</span>
+                      </div>
+                    </article>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% if accounts|length > 1 %}
+              <div class="account-carousel-controls" data-carousel-controls>
+                <button type="button" class="account-carousel-button" data-carousel-previous aria-label="Kartu sebelumnya">‹</button>
+                <span class="account-carousel-status" data-carousel-status aria-live="polite">1 dari {{ accounts|length }}</span>
+                <button type="button" class="account-carousel-button" data-carousel-next aria-label="Kartu berikutnya">›</button>
+              </div>
+            {% else %}
+              <div class="account-carousel-controls" data-carousel-controls hidden>
+                <button type="button" class="account-carousel-button" data-carousel-previous aria-label="Kartu sebelumnya">‹</button>
+                <span class="account-carousel-status" data-carousel-status aria-live="polite">1 dari 1</span>
+                <button type="button" class="account-carousel-button" data-carousel-next aria-label="Kartu berikutnya">›</button>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="rounded-2xl bg-white border border-slate-200/70 p-6 text-center text-sm text-slate-500">Belum ada akun. Tambahkan bank atau dompet digital pertamamu di bawah.</p>
+        {% endif %}
+      </section>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800">Tambah akun</h3>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Pilih penyedia dari daftar atau masukkan nama sendiri.</p>
+          <form method="post" action="{{ url_for('financial_accounts') }}" class="space-y-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div>
+              <label for="providerType" class="block text-xs font-semibold text-slate-700 mb-1">Jenis akun</label>
+              <select id="providerType" name="provider_type" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                <option value="bank">Bank</option>
+                <option value="wallet">Dompet digital</option>
+                <option value="other">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label for="provider" class="block text-xs font-semibold text-slate-700 mb-1">Penyedia</label>
+              <select id="provider" name="provider" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                {% for provider in bank_providers %}<option value="{{ provider }}">{{ provider }}</option>{% endfor %}
+                <option value="__custom__">Penyedia lain (isi sendiri)</option>
+              </select>
+              <input id="customProvider" name="custom_provider" type="text" maxlength="80" placeholder="Nama bank atau dompet digital" class="hidden w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white mt-2" />
+              <div id="providerLogoPreview" class="provider-logo-preview" aria-live="polite">
+                <span id="providerLogoMark" class="provider-logo-mark" aria-hidden="true"></span>
+                <img id="providerLogoImage" class="provider-logo-image hidden" alt="" />
+                <span id="providerLogoLabel" class="provider-logo-label"></span>
+              </div>
+            </div>
+            <div>
+              <label for="accountName" class="block text-xs font-semibold text-slate-700 mb-1">Nama akun (opsional)</label>
+              <input id="accountName" name="account_name" type="text" maxlength="80" placeholder="Contoh: Tabungan utama" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+            </div>
+            <div>
+              <label for="openingBalance" class="block text-xs font-semibold text-slate-700 mb-1">Saldo awal (Rp)</label>
+              <input id="openingBalance" name="opening_balance" type="number" min="0" step="1" value="0" required {% if unassigned_count and not accounts %}readonly{% endif %} class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+              {% if not (unassigned_count and not accounts) %}<p class="text-[10px] text-slate-500 mt-1">Saldo awal akan dicatat sebagai pemasukan pada tanggal akun dibuat.</p>{% endif %}
+              {% if unassigned_count and not accounts %}<p class="text-[10px] text-amber-700 mt-1">Saldo awal dibuat Rp 0 karena histori lama akan ditautkan ke rekening ini.</p>{% endif %}
+            </div>
+            {% if unassigned_count and accounts %}
+              <label class="flex items-start gap-2 text-xs text-slate-600">
+                <input type="checkbox" name="assign_history" value="1" class="mt-0.5" />
+                <span>Tautkan {{ unassigned_count }} transaksi yang belum punya rekening ke akun ini (saldo awal wajib Rp 0).</span>
+              </label>
+            {% endif %}
+            <label class="flex items-center gap-2 text-xs text-slate-600">
+              <input type="checkbox" name="make_default" value="1" {% if not accounts %}checked{% endif %} />
+              <span>Jadikan akun utama untuk transaksi otomatis</span>
+            </label>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Simpan akun</button>
+          </form>
+        </section>
+
+        <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800">Transfer antar-akun</h3>
+          <p class="text-xs leading-relaxed text-slate-500 mt-1 mb-4">Transfer mengurangi saldo sumber dan menambah saldo tujuan, tanpa dihitung sebagai pemasukan atau pengeluaran.</p>
+          {% if accounts|length > 1 %}
+            <form method="post" action="{{ url_for('add_financial_transfer') }}" class="space-y-3">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <div>
+                <label for="transferFrom" class="block text-xs font-semibold text-slate-700 mb-1">Dari akun</label>
+                <select id="transferFrom" name="from_account_id" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                  {% for account in accounts %}<option value="{{ account.id }}">{{ account.display_name }} · {{ account.display_balance }}</option>{% endfor %}
+                </select>
+              </div>
+              <div>
+                <label for="transferTo" class="block text-xs font-semibold text-slate-700 mb-1">Ke akun</label>
+                <select id="transferTo" name="to_account_id" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                  {% for account in accounts %}<option value="{{ account.id }}" {% if loop.index == 2 %}selected{% endif %}>{{ account.display_name }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="transferAmount" class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                  <input id="transferAmount" name="amount" type="number" min="1" step="1" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+                </div>
+                <div>
+                  <label for="transferDate" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                  <input id="transferDate" name="transfer_date" type="date" value="{{ today }}" max="{{ today }}" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+                </div>
+              </div>
+              <div>
+                <label for="transferNote" class="block text-xs font-semibold text-slate-700 mb-1">Catatan (opsional)</label>
+                <input id="transferNote" name="note" type="text" maxlength="120" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white" />
+              </div>
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Catat transfer</button>
+            </form>
+          {% else %}
+            <p class="rounded-xl bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">Tambahkan minimal dua akun untuk mencatat transfer antar-akun.</p>
+          {% endif %}
+        </section>
+      </div>
+
+      <section class="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm mt-5">
+        <h3 class="font-bold text-sm text-slate-800 mb-3">Transfer terbaru</h3>
+        {% if transfers %}
+          <div class="divide-y divide-slate-100">
+            {% for transfer in transfers %}
+              <article class="py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-slate-700 truncate">{{ transfer.from_provider }}{% if transfer.from_name != transfer.from_provider %} · {{ transfer.from_name }}{% endif %} → {{ transfer.to_provider }}{% if transfer.to_name != transfer.to_provider %} · {{ transfer.to_name }}{% endif %}</p>
+                  <p class="text-[10px] text-slate-400 mt-1">{{ transfer.transfer_date }}{% if transfer.note %} · {{ transfer.note }}{% endif %}</p>
+                </div>
+                <span class="text-xs font-extrabold text-slate-700 shrink-0">− {{ "{:,}".format(transfer.amount).replace(",", ".") }}</span>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="py-5 text-center text-xs text-slate-400">Belum ada transfer yang dicatat.</p>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+  <script>
+    const providerSelect = document.getElementById("provider");
+    const providerTypeSelect = document.getElementById("providerType");
+    const customProviderInput = document.getElementById("customProvider");
+    const providerLogoMark = document.getElementById("providerLogoMark");
+    const providerLogoImage = document.getElementById("providerLogoImage");
+    const providerLogoLabel = document.getElementById("providerLogoLabel");
+    const providersByType = {
+      bank: {{ bank_providers | tojson }},
+      wallet: {{ wallet_providers | tojson }},
+      other: []
+    };
+    const providerLogoMarks = {{ provider_logo_marks | tojson }};
+    const providerLogoFiles = {{ provider_logo_files | tojson }};
+    function getProviderMark(provider) {
+      if (Object.prototype.hasOwnProperty.call(providerLogoMarks, provider)) {
+        return providerLogoMarks[provider];
+      }
+      const abbreviation = provider.match(/\(([^)]+)\)/);
+      if (abbreviation) return abbreviation[1].toUpperCase().slice(0, 5);
+      const ignoredWords = ["bank", "indonesia", "syariah", "by"];
+      const words = (provider.match(/[A-Za-z0-9]+/g) || [])
+        .filter((word) => !ignoredWords.includes(word.toLowerCase()));
+      if (!words.length) return "•";
+      if (words.length === 1) return words[0].slice(0, 4).toUpperCase();
+      return words.slice(0, 4).map((word) => word[0]).join("").toUpperCase();
+    }
+    function updateProviderPreview() {
+      const selectedOption = providerSelect.selectedOptions[0];
+      const provider = providerSelect.value === "__custom__"
+        ? customProviderInput.value.trim()
+        : selectedOption.textContent;
+      const hue = [...provider].reduce(
+        (total, character, index) => total + (index + 1) * character.codePointAt(0),
+        0
+      ) % 360;
+      providerLogoMark.textContent = getProviderMark(provider);
+      providerLogoMark.style.setProperty("--provider-logo-hue", hue);
+      providerLogoLabel.textContent = provider || "Logo penyedia";
+      const logoFile = Object.prototype.hasOwnProperty.call(providerLogoFiles, provider)
+        ? providerLogoFiles[provider]
+        : null;
+      providerLogoImage.classList.toggle("hidden", !logoFile);
+      providerLogoMark.classList.toggle("hidden", Boolean(logoFile));
+      if (logoFile) {
+        providerLogoImage.src = `/static/logos/providers/${encodeURIComponent(logoFile)}`;
+        providerLogoImage.alt = `Logo ${provider}`;
+      } else {
+        providerLogoImage.removeAttribute("src");
+        providerLogoImage.alt = "";
+      }
+    }
+    providerLogoImage.addEventListener("error", () => {
+      providerLogoImage.classList.add("hidden");
+      providerLogoMark.classList.remove("hidden");
+    });
+    function syncProviderFields() {
+      const isCustom = providerSelect.value === "__custom__";
+      customProviderInput.classList.toggle("hidden", !isCustom);
+      customProviderInput.required = isCustom;
+      updateProviderPreview();
+    }
+    function updateProviderOptions() {
+      const providers = providersByType[providerTypeSelect.value] || [];
+      const previousProvider = providerSelect.value;
+      const options = providers.map((provider) => new Option(provider, provider));
+      options.push(new Option("Penyedia lain (isi sendiri)", "__custom__"));
+      providerSelect.replaceChildren(...options);
+      providerSelect.value = previousProvider === "__custom__" || providers.includes(previousProvider)
+        ? previousProvider
+        : providers.length ? providers[0] : "__custom__";
+      syncProviderFields();
+    }
+    providerSelect.addEventListener("change", syncProviderFields);
+    providerTypeSelect.addEventListener("change", updateProviderOptions);
+    customProviderInput.addEventListener("input", updateProviderPreview);
+    updateProviderOptions();
+    const transferFrom = document.getElementById("transferFrom");
+    const transferTo = document.getElementById("transferTo");
+    if (transferFrom && transferTo) {
+      if (transferFrom.value === transferTo.value) {
+        const otherAccount = [...transferTo.options].find((option) => option.value !== transferFrom.value);
+        if (otherAccount) transferTo.value = otherAccount.value;
+      }
+      transferFrom.addEventListener("change", () => {
+        if (transferFrom.value === transferTo.value) {
+          const otherAccount = [...transferTo.options].find((option) => option.value !== transferFrom.value);
+          if (otherAccount) transferTo.value = otherAccount.value;
+        }
+      });
+      transferTo.addEventListener("change", () => {
+        if (transferFrom.value === transferTo.value) {
+          const otherAccount = [...transferFrom.options].find((option) => option.value !== transferTo.value);
+          if (otherAccount) transferFrom.value = otherAccount.value;
+        }
+      });
+    }
+  </script>
+  <script src="{{ url_for('static', filename='js/account-carousel.js') }}?v=2"></script>
+  <script src="{{ url_for('static', filename='js/ui-preferences.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+</body>
+</html>
